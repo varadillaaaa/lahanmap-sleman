@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LahanMap — Marketplace &amp; Informasi Geospasial Tanah Kabupaten Sleman</title>
+
+  <!-- Leaflet CSS -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+
+  <!-- 4 File CSS Terpisah -->
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/map-analysis.css" />
+  <link rel="stylesheet" href="css/components.css" />
+</head>
+<body>
+  <!-- =====================================================
+       HEADER & NAVIGASI UTAMA
+  ====================================================== -->
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="#beranda" class="brand" data-page="beranda">
+        <span class="brand-logo">🌱</span>
+        <span class="brand-text">
+          <span class="brand-name">LahanMap</span>
+          <span class="brand-tagline">Jual Beli Tanah Kabupaten Sleman</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" id="navLinks">
+        <button type="button" class="nav-link active" data-page="beranda">Beranda</button>
+        <button type="button" class="nav-link" data-page="cari-tanah">Cari Tanah</button>
+        <button type="button" class="nav-link" data-page="peta-tanah">Peta Tanah</button>
+        <button type="button" class="nav-link" data-page="analisis-lokasi">Analisis Lokasi</button>
+        <button type="button" class="nav-link" data-page="kontak-konsultasi">Kontak &amp; Konsultasi</button>
+        <button type="button" class="nav-link" data-page="tentang-kami">Tentang Kami</button>
+      </nav>
+
+      <div class="nav-auth" id="navAuthArea">
+        <button type="button" class="btn btn-outline btn-sm" data-page="auth-login">Login</button>
+        <button type="button" class="btn btn-primary btn-sm" data-page="auth-register">Daftar Penjual</button>
+      </div>
+
+      <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Menu">☰</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- =====================================================
+         1. HALAMAN BERANDA
+    ====================================================== -->
+    <section id="page-beranda" class="page active">
+      <div class="hero-section">
+        <div class="container hero-grid">
+          <div class="hero-content">
+            <span class="hero-pill">Platform Informasi &amp; Pemetaan Tanah Sleman</span>
+            <h1>Temukan Tanah Terbaik di Kabupaten Sleman</h1>
+            <p class="hero-subtitle">
+              Dilengkapi peta interaktif, analisis jarak ke fasilitas umum, legalitas sertifikat, serta konsultasi langsung dengan pemilik.
+            </p>
+
+            <!-- Kolom Pencarian Tanah -->
+            <form class="hero-search-box" id="heroSearchForm">
+              <span>🔍</span>
+              <input
+                type="text"
+                id="heroSearchInput"
+                placeholder="Cari lokasi tanah, misal: Sinduadi, Mlati, Depok..."
+                aria-label="Cari lokasi tanah"
+              />
+              <button type="submit" class="btn btn-primary">Cari Tanah</button>
+            </form>
+
+            <!-- Pilihan Kecamatan di Kabupaten Sleman -->
+            <div class="district-group">
+              <span class="district-label">Pilihan Kecamatan di Kabupaten Sleman:</span>
+              <div class="quick-districts" id="quickDistricts">
+                <button type="button" class="chip" data-kecamatan="Mlati">Mlati</button>
+                <button type="button" class="chip" data-kecamatan="Depok">Depok</button>
+                <button type="button" class="chip" data-kecamatan="Sleman">Sleman</button>
+                <button type="button" class="chip" data-kecamatan="Ngaglik">Ngaglik</button>
+                <button type="button" class="chip" data-kecamatan="Gamping">Gamping</button>
+                <button type="button" class="chip" data-kecamatan="Kalasan">Kalasan</button>
+                <button type="button" class="chip" data-kecamatan="Seyegan">Seyegan</button>
+              </div>
+            </div>
+
+            <!-- Tombol untuk Pemilik Tanah yang Ingin Memasang Iklan -->
+            <div class="hero-cta-row">
+              <button type="button" class="btn btn-white" id="btnHeroPasangIklan">+ Pasang Iklan Tanah Anda</button>
+              <button type="button" class="btn btn-ghost-white" data-page="peta-tanah">Jelajahi Peta Tanah</button>
+            </div>
+          </div>
+
+          <div class="hero-visual">
+            <div class="hero-card-preview">
+              <span class="hero-pill">Kabupaten Sleman, DIY</span>
+              <h3>Data Terverifikasi &amp; Analisis Spasial</h3>
+              <p>Bandingkan harga per m², jenis sertifikat, akses jalan, serta jarak ke jalan utama, sekolah, rumah sakit, dan pusat perbelanjaan.</p>
+              <div class="hero-stats-mini">
+                <div>
+                  <strong id="statTotalLahan">3</strong>
+                  <span>Tanah Aktif</span>
+                </div>
+                <div>
+                  <strong>7</strong>
+                  <span>Kecamatan</span>
+                </div>
+                <div>
+                  <strong>4</strong>
+                  <span>Indikator Jarak</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Informasi Keunggulan LahanMap -->
+      <div class="container feature-strip">
+        <div class="feature-item">
+          <span class="feature-icon">🗺️</span>
+          <div>
+            <strong>Peta Interaktif</strong>
+            <p>Titik lokasi tanah, jalan utama &amp; fasum</p>
+          </div>
+        </div>
+        <div class="feature-item">
+          <span class="feature-icon">📊</span>
+          <div>
+            <strong>Analisis Lokasi</strong>
+            <p>Ukur jarak &amp; waktu ke fasilitas terdekat</p>
+          </div>
+        </div>
+        <div class="feature-item">
+          <span class="feature-icon">📜</span>
+          <div>
+            <strong>Legalitas &amp; Harga Jelas</strong>
+            <p>Info sertifikat, luas &amp; harga per m²</p>
+          </div>
+        </div>
+        <div class="feature-item">
+          <span class="feature-icon">💬</span>
+          <div>
+            <strong>Kontak Langsung</strong>
+            <p>Terhubung ke pemilik via WhatsApp</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Rekomendasi Tanah yang Dijual -->
+      <div class="container section-block">
+        <div class="section-header">
+          <div>
+            <h2>Rekomendasi Tanah yang Dijual</h2>
+            <p class="muted">Pilihan bidang tanah strategis dan terverifikasi di Kabupaten Sleman</p>
+          </div>
+          <button type="button" class="link-btn" data-page="cari-tanah">Lihat Semua Tanah →</button>
+        </div>
+        <div class="grid-3" id="rekomendasiGrid"></div>
+
+        <!-- Banner Ajakan Pemilik Tanah -->
+        <div class="seller-cta-banner">
+          <div>
+            <h3>Memiliki Tanah yang Ingin Dijual di Kabupaten Sleman?</h3>
+            <p class="muted">Daftarkan akun penjual Anda, unggah foto lahan, tentukan titik lokasi di peta, dan pasarkan secara transparan.</p>
+          </div>
+          <button type="button" class="btn btn-primary" id="btnBannerPasangIklan">Pasang Iklan Sekarang</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         2. HALAMAN PENCARIAN TANAH
+    ====================================================== -->
+    <section id="page-cari-tanah" class="page">
+      <div class="container section-block">
+        <div class="page-title-row">
+          <div>
+            <h2>Pencarian Tanah Kabupaten Sleman</h2>
+            <p class="muted">Filter tanah berdasarkan kecamatan, desa, harga minimum/maksimum, luas, sertifikat, dan akses jalan</p>
+          </div>
+        </div>
+
+        <div class="card filter-panel">
+          <div class="filter-grid-advanced">
+            <div>
+              <label class="form-label" for="filterKecamatan">Kecamatan</label>
+              <select id="filterKecamatan">
+                <option value="">Semua Kecamatan</option>
+              </select>
+            </div>
+            <div>
+              <label class="form-label" for="filterDesa">Desa / Kalurahan</label>
+              <select id="filterDesa">
+                <option value="">Semua Desa</option>
+              </select>
+            </div>
+            <div>
+              <label class="form-label" for="filterHargaMin">Harga Minimum (Rp)</label>
+              <input type="number" id="filterHargaMin" class="form-control" placeholder="Contoh: 500000000" min="0" />
+            </div>
+            <div>
+              <label class="form-label" for="filterHargaMax">Harga Maksimum (Rp)</label>
+              <input type="number" id="filterHargaMax" class="form-control" placeholder="Contoh: 2000000000" min="0" />
+            </div>
+            <div>
+              <label class="form-label" for="filterLuasMin">Luas Tanah Minimal (m²)</label>
+              <input type="number" id="filterLuasMin" class="form-control" placeholder="Contoh: 300" min="0" />
+            </div>
+            <div>
+              <label class="form-label" for="filterSertifikat">Jenis Sertifikat</label>
+              <select id="filterSertifikat">
+                <option value="">Semua Sertifikat</option>
+                <option value="SHM">SHM (Sertifikat Hak Milik)</option>
+                <option value="SHGB">SHGB (Hak Guna Bangunan)</option>
+                <option value="Letter C / Girik">Letter C / Girik</option>
+              </select>
+            </div>
+            <div>
+              <label class="form-label" for="filterAksesJalan">Ketersediaan Akses Jalan</label>
+              <select id="filterAksesJalan">
+                <option value="">Semua Akses Jalan</option>
+                <option value="Jalan Raya Utama">Jalan Raya Utama</option>
+                <option value="Aspal Lebar (Mobil Simpangan)">Aspal Lebar (Mobil Simpangan)</option>
+                <option value="Cor Blok / Paving (Masuk Mobil)">Cor Blok / Paving (Masuk Mobil)</option>
+                <option value="Akses Motor">Akses Motor</option>
+              </select>
+            </div>
+            <div>
+              <label class="form-label" for="filterLokasiKeyword">Kata Kunci Lokasi Tanah</label>
+              <input type="text" id="filterLokasiKeyword" class="form-control" placeholder="Nama jalan, dusun, patokan..." />
+            </div>
+          </div>
+
+          <div class="filter-actions-row">
+            <button type="button" class="btn btn-primary" id="btnTerapkanCari">Terapkan Pencarian</button>
+            <button type="button" class="btn btn-outline" id="btnResetCari">Reset Filter</button>
+          </div>
+        </div>
+
+        <div class="results-meta">
+          <strong id="jumlahHasilCari">0 Tanah Ditemukan</strong>
+          <select id="sortTanah">
+            <option value="terbaru">Urutkan: Terbaru</option>
+            <option value="harga-asc">Harga: Terendah ke Tertinggi</option>
+            <option value="harga-desc">Harga: Tertinggi ke Terendah</option>
+            <option value="luas-desc">Luas: Terluas</option>
+          </select>
+        </div>
+
+        <div class="cari-split-layout">
+          <div class="cari-list-col" id="hasilCariList"></div>
+          <div class="cari-map-col">
+            <div class="map-toolbar">
+              <span>Sebaran Lokasi Hasil Pencarian</span>
+              <div class="layer-toggle">
+                <button type="button" class="layer-btn active" data-target-map="cari" data-layer="peta">Peta</button>
+                <button type="button" class="layer-btn" data-target-map="cari" data-layer="satelit">Satelit</button>
+              </div>
+            </div>
+            <div id="mapCariTanah" class="leaflet-box leaflet-box-md"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         3. HALAMAN DETAIL TANAH
+    ====================================================== -->
+    <section id="page-detail-tanah" class="page">
+      <div class="container section-block">
+        <div class="breadcrumb-row">
+          <button type="button" class="link-btn" data-page="cari-tanah">← Kembali ke Pencarian Tanah</button>
+        </div>
+        <div id="detailTanahContainer"></div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         4. HALAMAN PETA TANAH
+    ====================================================== -->
+    <section id="page-peta-tanah" class="page">
+      <div class="container section-block">
+        <div class="page-title-row">
+          <div>
+            <h2>Peta Tanah Kabupaten Sleman</h2>
+            <p class="muted">Menampilkan titik lokasi tanah dijual beserta jaringan jalan utama, pusat perbelanjaan, sekolah, rumah sakit, dan fasilitas umum lainnya</p>
+          </div>
+        </div>
+
+        <div class="peta-layout">
+          <div class="peta-main-col">
+            <div class="map-top-bar">
+              <div class="layer-toggle">
+                <button type="button" class="layer-btn active" data-target-map="utama" data-layer="peta">Peta</button>
+                <button type="button" class="layer-btn" data-target-map="utama" data-layer="satelit">Satelit</button>
+              </div>
+              <span class="map-hint" id="petaTotalInfo">Memuat titik lokasi...</span>
+            </div>
+            <div id="mapPetaTanah" class="leaflet-box leaflet-box-lg"></div>
+          </div>
+
+          <aside class="peta-sidebar">
+            <div class="sidebar-card">
+              <h3>Filter Titik Tanah</h3>
+              <label class="form-label" for="petaKecamatan">Kecamatan</label>
+              <select id="petaKecamatan">
+                <option value="">Semua Kecamatan</option>
+              </select>
+
+              <label class="form-label" for="petaSertifikat">Jenis Sertifikat</label>
+              <select id="petaSertifikat">
+                <option value="">Semua Sertifikat</option>
+                <option value="SHM">SHM</option>
+                <option value="SHGB">SHGB</option>
+                <option value="Letter C / Girik">Letter C / Girik</option>
+              </select>
+
+              <button type="button" class="btn btn-primary btn-full" id="btnTerapkanPeta">Terapkan Filter</button>
+            </div>
+
+            <div class="sidebar-card">
+              <h3>Layer Fasilitas &amp; Infrastruktur</h3>
+              <label class="checkbox-row"><input type="checkbox" id="chkLayerTanah" checked /> <span class="dot dot-green"></span> Titik Tanah Dijual</label>
+              <label class="checkbox-row"><input type="checkbox" id="chkLayerJalan" checked /> <span class="line-sample"></span> Jalan Utama</label>
+              <label class="checkbox-row"><input type="checkbox" id="chkLayerMall" checked /> <span class="dot dot-amber"></span> Pusat Perbelanjaan</label>
+              <label class="checkbox-row"><input type="checkbox" id="chkLayerSekolah" checked /> <span class="dot dot-blue"></span> Sekolah</label>
+              <label class="checkbox-row"><input type="checkbox" id="chkLayerRS" checked /> <span class="dot dot-red"></span> Rumah Sakit</label>
+              <label class="checkbox-row"><input type="checkbox" id="chkLayerFasum" checked /> <span class="dot dot-purple"></span> Fasilitas Umum Lainnya</label>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         5. HALAMAN ANALISIS LOKASI
+    ====================================================== -->
+    <section id="page-analisis-lokasi" class="page">
+      <div class="container section-block">
+        <div class="page-title-row">
+          <div>
+            <h2>Analisis Lokasi Tanah</h2>
+            <p class="muted">Evaluasi jarak dan waktu tempuh menuju jalan utama, pusat perbelanjaan, sekolah, dan rumah sakit</p>
+          </div>
+          <div class="selector-inline">
+            <label for="pilihTanahAnalisis">Pilih Bidang Tanah:</label>
+            <select id="pilihTanahAnalisis"></select>
+          </div>
+        </div>
+
+        <div class="analysis-grid">
+          <div class="analysis-info-col">
+            <div class="card" id="analisisSelectedCard"></div>
+
+            <div class="card">
+              <h3>Jarak ke Fasilitas Utama</h3>
+              <ul class="facility-list" id="analisisFasilitasList"></ul>
+            </div>
+
+            <div class="card">
+              <h3>Ringkasan Kelayakan &amp; Aksesibilitas</h3>
+              <ul class="accessibility-list" id="analisisAksesList"></ul>
+            </div>
+          </div>
+
+          <div class="analysis-map-col">
+            <div class="card">
+              <div class="analysis-map-header">
+                <h3>Peta Jangkauan &amp; Titik Fasilitas Terdekat</h3>
+                <span class="badge badge-green" id="analisisRadiusLabel">Radius Jangkauan</span>
+              </div>
+              <div id="mapAnalisisLokasi" class="leaflet-box leaflet-box-md"></div>
+              <p class="map-caption" id="analisisKoordinatText"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         6. HALAMAN KONTAK & KONSULTASI
+    ====================================================== -->
+    <section id="page-kontak-konsultasi" class="page">
+      <div class="container section-block">
+        <div class="page-title-row">
+          <div>
+            <h2>Kontak &amp; Konsultasi Tanah</h2>
+            <p class="muted">Hubungi pemilik secara langsung melalui WhatsApp atau kirim pertanyaan melalui formulir internal LahanMap</p>
+          </div>
+        </div>
+
+        <div class="contact-grid">
+          <div class="card">
+            <h3>1. Hubungi Pemilik Melalui WhatsApp</h3>
+            <p class="muted" style="margin-top:6px;">Pilih bidang tanah yang diminati untuk melihat data pemilik dan langsung terhubung via WhatsApp.</p>
+
+            <label class="form-label" for="konsultasiPilihTanah">Pilih Bidang Tanah</label>
+            <select id="konsultasiPilihTanah"></select>
+
+            <div class="owner-box" id="konsultasiOwnerBox"></div>
+
+            <div class="quick-wa-topics">
+              <span class="form-label">Topik Cepat WhatsApp:</span>
+              <div class="topic-buttons">
+                <button type="button" class="btn btn-outline btn-sm" data-wa-topic="ketersediaan">Tanya Status Ketersediaan</button>
+                <button type="button" class="btn btn-outline btn-sm" data-wa-topic="informasi">Minta Informasi Tambahan</button>
+                <button type="button" class="btn btn-outline btn-sm" data-wa-topic="survei">Jadwalkan Survei Lokasi</button>
+              </div>
+            </div>
+
+            <a id="btnDirectWhatsApp" href="#" target="_blank" rel="noopener" class="btn btn-primary btn-full">
+              💬 Hubungi Pemilik via WhatsApp
+            </a>
+          </div>
+
+          <div class="card">
+            <h3>2. Formulir Pertanyaan &amp; Konsultasi Internal</h3>
+            <p class="muted" style="margin-top:6px;">Kirim pertanyaan resmi terkait status ketersediaan tanah atau permintaan informasi tambahan.</p>
+
+            <form id="formKonsultasiInternal">
+              <label class="form-label" for="konsultasiNama">Nama Lengkap *</label>
+              <input type="text" id="konsultasiNama" class="form-control" required placeholder="Masukkan nama lengkap Anda" />
+
+              <label class="form-label" for="konsultasiKontak">Nomor WhatsApp / Email *</label>
+              <input type="text" id="konsultasiKontak" class="form-control" required placeholder="0812xxxx atau email@domain.com" />
+
+              <label class="form-label" for="konsultasiJenis">Keperluan Konsultasi *</label>
+              <select id="konsultasiJenis" required>
+                <option value="Menanyakan status ketersediaan tanah">Menanyakan status ketersediaan tanah</option>
+                <option value="Meminta informasi tambahan mengenai tanah">Meminta informasi tambahan mengenai tanah</option>
+                <option value="Konsultasi legalitas sertifikat & akses jalan">Konsultasi legalitas sertifikat &amp; akses jalan</option>
+                <option value="Permintaan jadwal survei lapangan">Permintaan jadwal survei lapangan</option>
+              </select>
+
+              <label class="form-label" for="konsultasiPesan">Detail Pertanyaan *</label>
+              <textarea id="konsultasiPesan" class="form-control" rows="4" required placeholder="Tuliskan pertanyaan Anda mengenai tanah yang dipilih..."></textarea>
+
+              <button type="submit" class="btn btn-primary btn-full">Kirim Pertanyaan Konsultasi</button>
+            </form>
+            <div id="konsultasiFeedback" class="alert-success" style="display:none; margin-top:12px;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         7. HALAMAN LOGIN & PENDAFTARAN PENJUAL
+    ====================================================== -->
+    <section id="page-auth-login" class="page">
+      <div class="container section-block auth-wrapper">
+        <div class="card auth-card">
+          <span class="badge badge-green">Akses Akun LahanMap</span>
+          <h2 style="margin-top:8px;">Login ke Akun Anda</h2>
+          <p class="muted">Masuk sebagai Penjual untuk mengelola iklan tanah atau sebagai Administrator untuk moderasi platform.</p>
+
+          <form id="formLogin">
+            <label class="form-label" for="loginEmail">Email *</label>
+            <input type="email" id="loginEmail" class="form-control" required placeholder="budi.santoso@lahanmap.id" />
+
+            <label class="form-label" for="loginPassword">Password *</label>
+            <input type="password" id="loginPassword" class="form-control" required placeholder="Masukkan password" />
+
+            <button type="submit" class="btn btn-primary btn-full">Login Sekarang</button>
+          </form>
+
+          <div class="demo-accounts-box">
+            <strong>Akun Uji Coba Cepat (1x Klik):</strong>
+            <div class="demo-btn-row">
+              <button type="button" class="btn btn-outline btn-sm" id="btnQuickLoginSeller">Masuk Penjual (Budi)</button>
+              <button type="button" class="btn btn-outline btn-sm" id="btnQuickLoginAdmin">Masuk Administrator</button>
+            </div>
+          </div>
+
+          <p class="auth-switch">
+            Belum memiliki akun penjual?
+            <button type="button" class="link-btn" data-page="auth-register">Registrasi sebagai Penjual</button>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="page-auth-register" class="page">
+      <div class="container section-block auth-wrapper">
+        <div class="card auth-card">
+          <span class="badge badge-green">Registrasi Penjual</span>
+          <h2 style="margin-top:8px;">Pendaftaran Akun Penjual Tanah</h2>
+          <p class="muted">Daftarkan diri Anda untuk mulai memasang iklan penjualan tanah di Kabupaten Sleman.</p>
+
+          <form id="formRegisterPenjual">
+            <label class="form-label" for="regNama">Nama Lengkap *</label>
+            <input type="text" id="regNama" class="form-control" required placeholder="Contoh: Budi Santoso" />
+
+            <label class="form-label" for="regWhatsapp">Nomor WhatsApp *</label>
+            <input type="tel" id="regWhatsapp" class="form-control" required placeholder="Contoh: 081234567890" />
+
+            <label class="form-label" for="regEmail">Email *</label>
+            <input type="email" id="regEmail" class="form-control" required placeholder="Contoh: nama@email.com" />
+
+            <label class="form-label" for="regPassword">Password *</label>
+            <input type="password" id="regPassword" class="form-control" required minlength="6" placeholder="Minimal 6 karakter" />
+
+            <button type="submit" class="btn btn-primary btn-full">Registrasi sebagai Penjual</button>
+          </form>
+
+          <p class="auth-switch">
+            Sudah memiliki akun?
+            <button type="button" class="link-btn" data-page="auth-login">Login di sini</button>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         8. DASHBOARD PENJUAL
+    ====================================================== -->
+    <section id="page-dashboard-penjual" class="page">
+      <div class="container section-block">
+        <div class="dashboard-header card">
+          <div>
+            <span class="badge badge-green">Dashboard Penjual</span>
+            <h2 id="sellerWelcomeTitle" style="margin-top:6px;">Halo, Penjual!</h2>
+            <p class="muted">Kelola iklan tanah yang Anda pasarkan, tentukan titik lokasi di peta, dan pantau status verifikasi.</p>
+          </div>
+          <div class="dashboard-stats-inline">
+            <div class="mini-stat">
+              <strong id="sellerStatTotal">0</strong>
+              <span>Total Listing</span>
+            </div>
+            <div class="mini-stat">
+              <strong id="sellerStatApproved">0</strong>
+              <span>Disetujui</span>
+            </div>
+            <div class="mini-stat">
+              <strong id="sellerStatPending">0</strong>
+              <span>Menunggu Review</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="dashboard-two-col">
+          <div class="card">
+            <h3>Tambah Tanah yang Ingin Dijual</h3>
+            <form id="formTambahTanah">
+              <label class="form-label" for="addJudul">Nama Listing Tanah *</label>
+              <input type="text" id="addJudul" class="form-control" required placeholder="Contoh: Tanah Pekarangan Strategis di Ngaglik" />
+
+              <div class="form-row-2">
+                <div>
+                  <label class="form-label" for="addKecamatan">Kecamatan *</label>
+                  <select id="addKecamatan" required></select>
+                </div>
+                <div>
+                  <label class="form-label" for="addDesa">Desa / Kalurahan *</label>
+                  <select id="addDesa" required></select>
+                </div>
+              </div>
+
+              <label class="form-label" for="addLokasi">Alamat / Patokan Lokasi *</label>
+              <input type="text" id="addLokasi" class="form-control" required placeholder="Jl. Kaliurang Km 9, Sariharjo, Ngaglik" />
+
+              <div class="form-row-2">
+                <div>
+                  <label class="form-label" for="addHarga">Harga Total (Rp) *</label>
+                  <input type="number" id="addHarga" class="form-control" required min="10000000" placeholder="1250000000" />
+                </div>
+                <div>
+                  <label class="form-label" for="addLuas">Luas Tanah (m²) *</label>
+                  <input type="number" id="addLuas" class="form-control" required min="20" placeholder="500" />
+                </div>
+              </div>
+
+              <div class="form-row-2">
+                <div>
+                  <label class="form-label" for="addSertifikat">Informasi Sertifikat *</label>
+                  <select id="addSertifikat" required>
+                    <option value="SHM">SHM (Sertifikat Hak Milik)</option>
+                    <option value="SHGB">SHGB (Hak Guna Bangunan)</option>
+                    <option value="Letter C / Girik">Letter C / Girik</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="form-label" for="addAkses">Akses Jalan *</label>
+                  <select id="addAkses" required>
+                    <option value="Aspal Lebar (Mobil Simpangan)">Aspal Lebar (Mobil Simpangan)</option>
+                    <option value="Jalan Raya Utama">Jalan Raya Utama</option>
+                    <option value="Cor Blok / Paving (Masuk Mobil)">Cor Blok / Paving (Masuk Mobil)</option>
+                    <option value="Akses Motor">Akses Motor</option>
+                  </select>
+                </div>
+              </div>
+
+              <label class="form-label" for="addFotoFile">Unggah Foto Tanah (JPG/PNG)</label>
+              <input type="file" id="addFotoFile" class="form-control" accept="image/*" />
+              <div id="addFotoPreviewBox" class="photo-preview-box">Belum ada foto dipilih (akan memakai foto default jika kosong)</div>
+
+              <label class="form-label">Tentukan Titik Lokasi pada Peta (Klik pada peta Sleman) *</label>
+              <div id="mapPickerPenjual" class="leaflet-box leaflet-box-sm"></div>
+              <div class="form-row-2" style="margin-top:8px;">
+                <input type="text" id="addLat" class="form-control" readonly value="-7.74500" />
+                <input type="text" id="addLng" class="form-control" readonly value="110.37500" />
+              </div>
+
+              <label class="form-label" for="addDeskripsi">Deskripsi Tanah *</label>
+              <textarea id="addDeskripsi" class="form-control" rows="3" required placeholder="Jelaskan kondisi tanah, lebar muka, kontur, dan keunggulan lingkungan..."></textarea>
+
+              <button type="submit" class="btn btn-primary btn-full">+ Publikasikan Iklan Tanah</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3>Daftar Tanah yang Anda Pasarkan &amp; Status Iklan</h3>
+            <p class="muted" style="margin-bottom:12px;">Pantau status moderasi administrator dan status ketersediaan tanah Anda.</p>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Listing Tanah</th>
+                    <th>Harga &amp; Luas</th>
+                    <th>Status Iklan</th>
+                    <th>Ketersediaan</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="sellerListingTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         9. DASHBOARD ADMINISTRATOR
+    ====================================================== -->
+    <section id="page-dashboard-admin" class="page">
+      <div class="container section-block">
+        <div class="dashboard-header card">
+          <div>
+            <span class="badge badge-green">Dashboard Administrator</span>
+            <h2 style="margin-top:6px;">Pusat Moderasi &amp; Pengawasan LahanMap</h2>
+            <p class="muted">Periksa listing tanah, setujui atau tolak iklan, kelola akun penjual, dan pantau laporan pengguna.</p>
+          </div>
+          <div class="dashboard-stats-inline">
+            <div class="mini-stat">
+              <strong id="adminStatListing">0</strong>
+              <span>Total Listing</span>
+            </div>
+            <div class="mini-stat">
+              <strong id="adminStatPending">0</strong>
+              <span>Menunggu Review</span>
+            </div>
+            <div class="mini-stat">
+              <strong id="adminStatSellers">0</strong>
+              <span>Akun Penjual</span>
+            </div>
+            <div class="mini-stat">
+              <strong id="adminStatLogs">0</strong>
+              <span>Laporan &amp; Aktivitas</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:20px;">
+          <h3>1. Pemeriksaan &amp; Moderasi Listing Tanah</h3>
+          <div class="table-responsive" style="margin-top:12px;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ID &amp; Judul Tanah</th>
+                  <th>Lokasi &amp; Sertifikat</th>
+                  <th>Harga &amp; Luas</th>
+                  <th>Penjual</th>
+                  <th>Status Iklan</th>
+                  <th>Keputusan Admin</th>
+                </tr>
+              </thead>
+              <tbody id="adminListingTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="dashboard-two-col">
+          <div class="card">
+            <h3>2. Pengelolaan Akun Penjual</h3>
+            <div class="table-responsive" style="margin-top:12px;">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Nama Penjual</th>
+                    <th>Kontak &amp; Email</th>
+                    <th>Status Akun</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="adminSellerTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>3. Laporan Konsultasi &amp; Aktivitas Pengguna</h3>
+            <div id="adminActivityList" class="activity-feed" style="margin-top:12px;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         10. HALAMAN TENTANG KAMI
+    ====================================================== -->
+    <section id="page-tentang-kami" class="page">
+      <div class="container section-block">
+        <div class="about-hero card">
+          <span class="badge badge-green">Tentang LahanMap</span>
+          <h2>Platform Informasi &amp; Pemetaan Jual Beli Tanah di Kabupaten Sleman</h2>
+          <p>
+            <strong>LahanMap</strong> dirancang untuk menghadirkan keterbukaan informasi pertanahan di Kabupaten Sleman—menggabungkan data atribut properti (harga, harga per m², luas bidang, jenis sertifikat, akses jalan) dengan analisis spasial jarak menuju fasilitas umum.
+          </p>
+        </div>
+
+        <div class="grid-3">
+          <div class="card">
+            <h3>🗺️ Transparansi Geospasial</h3>
+            <p>Setiap bidang tanah dilengkapi koordinat peta interaktif agar calon pembeli dapat meninjau posisi riil lahan dan lingkungan sekitarnya.</p>
+          </div>
+          <div class="card">
+            <h3>📋 Verifikasi &amp; Moderasi</h3>
+            <p>Setiap iklan yang diajukan penjual melalui proses pemeriksaan informasi sertifikat dan kelengkapan data oleh administrator.</p>
+          </div>
+          <div class="card">
+            <h3>🤝 Ekosistem Penjual &amp; Pembeli</h3>
+            <p>Memudahkan pemilik tanah di Sleman memasarkan lahannya sekaligus membantu pembeli berkonsultasi langsung tanpa perantara rumit.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div><strong>LahanMap</strong> — Marketplace &amp; Informasi Geospasial Tanah Kabupaten Sleman</div>
+      <div class="footer-links">
+        <button type="button" data-page="beranda">Beranda</button>
+        <button type="button" data-page="cari-tanah">Cari Tanah</button>
+        <button type="button" data-page="peta-tanah">Peta Tanah</button>
+        <button type="button" data-page="analisis-lokasi">Analisis Lokasi</button>
+        <button type="button" data-page="kontak-konsultasi">Kontak &amp; Konsultasi</button>
+        <button type="button" data-page="tentang-kami">Tentang Kami</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Leaflet JS -->
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
+
+  <!-- 4 File JavaScript Terpisah -->
+  <script src="js/data.js"></script>
+  <script src="js/ui-render.js"></script>
+  <script src="js/map-controller.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
